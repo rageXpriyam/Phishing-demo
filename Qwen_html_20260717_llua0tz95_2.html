@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🎣 THE PHISHING TRAP · QR Challenge</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/orbitron@latest/latin-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/orbitron@latest/latin-700-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/orbitron@latest/latin-900-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-700-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-900-normal.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --neon:#00ff9d;--cyan:#00d4ff;--pink:#ff2d95;
+  --red:#ff3860;--yellow:#ffdd57;--bg:#03050a;
+}
+html,body{height:100%;overflow-x:hidden;background:var(--bg);color:#fff;font-family:'Inter',sans-serif}
+.orb{font-family:'Orbitron',sans-serif}
+
+/* ============ BACKGROUND ============ */
+.bg-grid{
+  position:fixed;inset:0;z-index:0;
+  background-image:
+    linear-gradient(rgba(0,255,157,0.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,255,157,0.05) 1px,transparent 1px);
+  background-size:60px 60px;
+  animation:gridMove 20s linear infinite;
+}
+@keyframes gridMove{from{background-position:0 0}to{background-position:60px 60px}}
+.bg-glow{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 20% 30%,rgba(255,45,149,0.2),transparent 40%),
+    radial-gradient(circle at 80% 70%,rgba(255,56,96,0.15),transparent 40%),
+    radial-gradient(circle at 50% 50%,rgba(0,212,255,0.1),transparent 50%);
+}
+canvas#particles{position:fixed;inset:0;z-index:1;pointer-events:none}
+.scanline{
+  position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,0.15) 0,rgba(0,0,0,0.15) 1px,transparent 1px,transparent 3px);
+  opacity:0.3;
+}
+
+/* ============ TOP HUD ============ */
+.hud{
+  position:fixed;top:0;left:0;right:0;z-index:20;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:16px 32px;
+  background:linear-gradient(180deg,rgba(3,5,10,0.95),transparent);
+}
+.hud-logo{display:flex;align-items:center;gap:12px}
+.hud-logo .shield{
+  width:38px;height:38px;
+  background:linear-gradient(135deg,var(--pink),var(--red));
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;
+  box-shadow:0 0 25px rgba(255,45,149,0.6);
+  animation:shieldPulse 2s infinite;
+}
+@keyframes shieldPulse{0%,100%{filter:drop-shadow(0 0 10px var(--pink))}50%{filter:drop-shadow(0 0 25px var(--pink))}}
+.hud-logo .title{font-family:'Orbitron',sans-serif;font-weight:900;font-size:18px;letter-spacing:3px}
+.hud-logo .title span{color:var(--pink)}
+.hud-live{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 14px;border-radius:20px;
+  background:rgba(255,56,96,0.15);border:1px solid rgba(255,56,96,0.4);
+  font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:2px;color:var(--red);
+}
+.hud-live .dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:0.3}}
+
+/* ============ MAIN STAGE ============ */
+.stage{
+  position:relative;z-index:5;
+  min-height:100vh;
+  padding:100px 40px 60px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+
+/* ============ TYPOGRAPHY ============ */
+.mega-title{
+  font-family:'Orbitron',sans-serif;font-weight:900;
+  font-size:clamp(40px,7vw,100px);
+  line-height:0.95;letter-spacing:-2px;
+  text-align:center;
+  background:linear-gradient(135deg,#fff 0%,var(--pink) 50%,var(--red) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 30px rgba(255,45,149,0.5));
+  margin-bottom:16px;
+}
+.sub-title{
+  font-family:'Orbitron',sans-serif;font-weight:700;
+  font-size:clamp(22px,3vw,40px);
+  color:#fff;letter-spacing:2px;text-align:center;
+  margin-bottom:16px;
+}
+.tag-line{
+  font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:5px;
+  color:var(--pink);text-transform:uppercase;
+  padding:6px 18px;border:1px solid rgba(255,45,149,0.4);
+  border-radius:30px;margin-bottom:20px;
+  background:rgba(255,45,149,0.05);
+  display:inline-flex;align-items:center;gap:8px;
+}
+.tag-line .live-dot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
+.body-text{
+  font-size:clamp(15px,1.5vw,20px);line-height:1.6;
+  color:#c8dce8;text-align:center;max-width:900px;
+  margin:0 auto 24px;
+}
+.highlight{color:var(--neon);font-weight:900;text-shadow:0 0 10px rgba(0,255,157,0.5)}
+.highlight-pink{color:var(--pink);font-weight:900;text-shadow:0 0 10px rgba(255,45,149,0.5)}
+.highlight-red{color:var(--red);font-weight:900;text-shadow:0 0 10px rgba(255,56,96,0.5)}
+.highlight-yellow{color:var(--yellow);font-weight:900}
+
+/* ============ THE BAIT CARD ============ */
+.bait-wrap{
+  display:grid;grid-template-columns:1fr 1fr;gap:40px;
+  max-width:1200px;width:100%;align-items:center;
+  margin-top:20px;
+}
+@media(max-width:900px){.bait-wrap{grid-template-columns:1fr}}
+
+.bait-card{
+  background:linear-gradient(135deg,#fff 0%,#f8f9ff 100%);
+  border-radius:24px;padding:32px;
+  color:#111;position:relative;
+  box-shadow:0 30px 80px rgba(255,45,149,0.3),0 0 0 3px rgba(255,45,149,0.3);
+  overflow:hidden;
+}
+.bait-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:6px;
+  background:linear-gradient(90deg,var(--pink),var(--red),var(--yellow));
+}
+.bait-header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.bait-logo{
+  width:50px;height:50px;border-radius:12px;
+  background:linear-gradient(135deg,#ff2d95,#ff6b35);
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;color:#fff;font-weight:900;
+}
+.bait-brand{font-weight:900;font-size:20px;color:#111}
+.bait-brand-sub{font-size:11px;color:#888;letter-spacing:1px}
+.bait-title{
+  font-size:clamp(22px,2.5vw,32px);font-weight:900;
+  color:#111;line-height:1.2;margin-bottom:12px;
+}
+.bait-title .emoji{font-size:1.2em}
+.bait-desc{font-size:15px;color:#444;line-height:1.5;margin-bottom:18px}
+.bait-prize{
+  background:linear-gradient(135deg,#fff8dc,#ffefb3);
+  border:2px dashed #f5a623;border-radius:14px;
+  padding:16px;text-align:center;margin-bottom:18px;
+}
+.bait-prize .label{font-size:11px;color:#886;letter-spacing:2px;font-weight:700}
+.bait-prize .value{font-size:28px;font-weight:900;color:#d97706;margin-top:4px}
+.bait-timer{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px;background:rgba(255,56,96,0.1);
+  border-radius:10px;margin-bottom:18px;
+  font-weight:700;color:#d93025;font-size:14px;
+}
+.bait-timer .clock{font-family:'Orbitron',sans-serif;font-size:20px}
+.bait-btn{
+  display:block;width:100%;padding:16px;
+  background:linear-gradient(135deg,#ff2d95,#ff6b35);
+  color:#fff;border:none;border-radius:12px;
+  font-size:16px;font-weight:900;letter-spacing:1px;
+  cursor:pointer;box-shadow:0 8px 20px rgba(255,45,149,0.4);
+  animation:btnPulse 2s infinite;
+}
+@keyframes btnPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+
+/* ============ QR CODE SECTION ============ */
+.qr-section{
+  display:flex;flex-direction:column;align-items:center;
+  padding:24px;background:rgba(0,0,0,0.4);
+  border:2px solid rgba(255,45,149,0.3);
+  border-radius:20px;
+  backdrop-filter:blur(10px);
+}
+.qr-label{
+  font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:3px;
+  color:var(--pink);margin-bottom:14px;text-align:center;
+}
+.qr-frame{
+  padding:16px;background:#fff;border-radius:16px;
+  box-shadow:0 0 40px rgba(255,45,149,0.4);
+  position:relative;
+}
+.qr-frame img{display:block;width:240px;height:240px}
+.qr-frame::after{
+  content:'📱 SCAN ME';position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);
+  padding:4px 14px;background:var(--pink);color:#fff;
+  border-radius:20px;font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:2px;font-weight:700;
+  white-space:nowrap;
+}
+.qr-hint{
+  margin-top:24px;font-size:13px;color:#8ba8b8;text-align:center;
+  max-width:240px;line-height:1.5;
+}
+
+/* ============ REVEAL BUTTON ============ */
+.reveal-btn{
+  margin-top:30px;padding:18px 44px;
+  background:linear-gradient(135deg,var(--red),var(--pink));
+  color:#fff;border:none;border-radius:50px;
+  font-family:'Orbitron',sans-serif;font-weight:900;font-size:15px;letter-spacing:3px;
+  cursor:pointer;
+  box-shadow:0 0 40px rgba(255,56,96,0.5);
+  transition:all 0.3s;
+  position:relative;overflow:hidden;
+}
+.reveal-btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 0 60px rgba(255,56,96,0.8)}
+.reveal-btn::after{
+  content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent);
+  transition:left 0.6s;
+}
+.reveal-btn:hover::after{left:100%}
+
+/* ============ REVEAL OVERLAY ============ */
+.reveal-overlay{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(3,5,10,0.95);
+  backdrop-filter:blur(20px);
+  display:none;align-items:center;justify-content:center;
+  padding:40px;overflow-y:auto;
+  animation:fadeIn 0.5s;
+}
+.reveal-overlay.show{display:flex}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+.reveal-content{
+  max-width:1000px;width:100%;
+  display:grid;grid-template-columns:320px 1fr;gap:40px;align-items:center;
+}
+@media(max-width:900px){.reveal-content{grid-template-columns:1fr}}
+
+/* Phone mockup */
+.phone-mock{
+  background:#000;border-radius:40px;padding:14px;
+  border:3px solid #333;
+  box-shadow:0 30px 80px rgba(255,56,96,0.4),0 0 0 6px rgba(255,45,149,0.2);
+  max-width:320px;margin:0 auto;
+  position:relative;
+}
+.phone-notch{
+  position:absolute;top:14px;left:50%;transform:translateX(-50%);
+  width:100px;height:24px;background:#000;border-radius:0 0 14px 14px;z-index:2;
+}
+.phone-screen{
+  background:#000;border-radius:28px;overflow:hidden;
+  min-height:560px;position:relative;
+}
+.phone-status{
+  padding:8px 20px;display:flex;justify-content:space-between;
+  font-size:11px;color:#fff;font-weight:700;
+}
+
+/* The gotcha screen inside phone */
+.gotcha-screen{
+  background:linear-gradient(180deg,#0a0015 0%,#1a0030 50%,#0a0015 100%);
+  min-height:560px;padding:50px 20px 30px;text-align:center;
+  color:#fff;font-family:'Inter',sans-serif;
+  position:relative;overflow:hidden;
+}
+.gotcha-screen::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 30% 20%,rgba(255,45,149,0.3),transparent 40%),
+    radial-gradient(circle at 70% 80%,rgba(255,56,96,0.3),transparent 40%);
+  pointer-events:none;
+}
+.gotcha-emoji{font-size:80px;animation:hookSwing 2s infinite;display:inline-block;position:relative;z-index:1}
+@keyframes hookSwing{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+.gotcha-title{
+  font-family:'Orbitron',sans-serif;font-weight:900;
+  font-size:32px;margin:14px 0 8px;
+  background:linear-gradient(135deg,var(--pink),var(--red));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 20px rgba(255,45,149,0.6));
+  position:relative;z-index:1;
+  animation:glitchText 3s infinite;
+}
+@keyframes glitchText{
+  0%,90%,100%{text-shadow:0 0 20px rgba(255,45,149,0.6);transform:translate(0)}
+  92%{text-shadow:2px 0 var(--cyan),-2px 0 var(--neon);transform:translate(-2px,1px)}
+  94%{text-shadow:-2px 0 var(--cyan),2px 0 var(--neon);transform:translate(2px,-1px)}
+}
+.gotcha-sub{font-size:14px;color:#c8dce8;margin-bottom:20px;position:relative;z-index:1}
+.gotcha-box{
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,45,149,0.3);
+  border-radius:14px;padding:16px;text-align:left;
+  margin:14px 0;position:relative;z-index:1;
+}
+.gotcha-box h4{
+  font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:2px;
+  color:var(--red);margin-bottom:10px;
+}
+.gotcha-box p{font-size:13px;line-height:1.6;color:#e6f7ff;margin-bottom:6px}
+.gotcha-safe{
+  margin-top:16px;padding:12px;
+  background:rgba(0,255,157,0.1);border:1px solid rgba(0,255,157,0.3);
+  border-radius:10px;font-size:12px;color:var(--neon);
+  position:relative;z-index:1;
+}
+
+/* Red flags breakdown */
+.flags-breakdown{display:flex;flex-direction:column;gap:14px}
+.flag-item{
+  display:flex;gap:14px;align-items:flex-start;
+  padding:16px;background:rgba(255,56,96,0.08);
+  border:1px solid rgba(255,56,96,0.3);
+  border-radius:14px;
+  opacity:0;transform:translateX(20px);
+  transition:all 0.5s;
+}
+.flag-item.show{opacity:1;transform:translateX(0)}
+.flag-item .ic{
+  width:40px;height:40px;border-radius:10px;
+  background:rgba(255,56,96,0.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;flex-shrink:0;
+}
+.flag-item h4{
+  font-family:'Orbitron',sans-serif;font-size:13px;letter-spacing:1px;
+  color:var(--red);margin-bottom:4px;
+}
+.flag-item p{font-size:13px;color:#c8dce8;line-height:1.5}
+.flag-item .real{color:var(--yellow);font-family:monospace;font-size:12px;margin-top:4px;display:block}
+
+/* Close button */
+.close-btn{
+  position:fixed;top:20px;right:20px;z-index:110;
+  width:44px;height:44px;border-radius:50%;
+  background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);
+  color:#fff;font-size:20px;cursor:pointer;
+  display:none;align-items:center;justify-content:center;
+  transition:all 0.2s;
+}
+.close-btn.show{display:flex}
+.close-btn:hover{background:rgba(255,56,96,0.3);border-color:var(--red)}
+
+/* ============ GEN Z MEME BANNER ============ */
+.meme-banner{
+  margin-top:30px;padding:16px 24px;
+  background:linear-gradient(135deg,rgba(255,45,149,0.1),rgba(255,56,96,0.1));
+  border:1px solid rgba(255,45,149,0.3);
+  border-radius:14px;max-width:700px;text-align:center;
+  font-size:16px;color:#fff;
+}
+.meme-banner .big{font-family:'Orbitron',sans-serif;font-weight:900;font-size:20px;color:var(--pink);margin-bottom:6px;letter-spacing:1px}
+
+/* ============ TOAST ============ */
+.toast{
+  position:fixed;top:80px;left:50%;transform:translateX(-50%);
+  z-index:200;padding:14px 26px;border-radius:12px;
+  background:rgba(0,255,157,0.15);border:2px solid var(--neon);
+  color:var(--neon);font-family:'Orbitron',sans-serif;font-weight:700;
+  font-size:13px;letter-spacing:2px;
+  backdrop-filter:blur(10px);
+  box-shadow:0 0 30px rgba(0,255,157,0.5);
+  animation:toastIn 0.4s,toastOut 0.4s 2.5s forwards;
+}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,-20px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes toastOut{to{opacity:0;transform:translate(-50%,-20px)}}
+
+/* ============ CONFETTI ============ */
+.confetti{position:fixed;width:12px;height:12px;top:-20px;z-index:99;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(1080deg);opacity:0}}
+
+/* ============ DOWNLOAD CARD ============ */
+.download-section{
+  margin-top:30px;padding:24px;
+  background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.3);
+  border-radius:16px;max-width:900px;width:100%;
+}
+.download-section h3{
+  font-family:'Orbitron',sans-serif;font-size:14px;letter-spacing:2px;
+  color:var(--cyan);margin-bottom:12px;text-align:center;
+}
+.download-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.download-item{
+  padding:14px;background:rgba(0,0,0,0.3);
+  border:1px solid rgba(0,212,255,0.2);border-radius:10px;
+  text-align:center;cursor:pointer;transition:all 0.2s;
+}
+.download-item:hover{border-color:var(--cyan);background:rgba(0,212,255,0.1)}
+.download-item .ic{font-size:24px;margin-bottom:6px}
+.download-item .label{font-size:12px;color:#c8dce8}
+.download-item .url{font-family:monospace;font-size:10px;color:var(--cyan);margin-top:4px;word-break:break-all}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:768px){
+  .stage{padding:90px 20px 40px}
+  .hud{padding:12px 16px}
+  .hud-logo .title{font-size:14px}
+  .qr-frame img{width:180px;height:180px}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+<canvas id="particles"></canvas>
+<div class="scanline"></div>
+
+<!-- HUD -->
+<div class="hud">
+  <div class="hud-logo">
+    <div class="shield">🎣</div>
+    <div class="title">PHISHING <span>TRAP</span></div>
+  </div>
+  <div class="hud-live"><span class="dot"></span>LIVE DEMO</div>
+</div>
+
+<!-- MAIN STAGE -->
+<div class="stage">
+  <div class="tag-line"><span class="live-dot"></span>REAL QR CODE · SCAN IT · SEE WHAT HAPPENS</div>
+  <h1 class="mega-title">🎁 FREE iPHONE 17<br>PRO MAX!</h1>
+  <p class="body-text">
+    <span class="highlight-yellow">650 students. 1 iPhone. First come, first served.</span><br>
+    Scan the QR code below to claim yours. <span class="highlight-pink">Only 3 left!</span>
+  </p>
+
+  <div class="bait-wrap">
+    <!-- BAIT CARD -->
+    <div class="bait-card">
+      <div class="bait-header">
+        <div class="bait-logo">🎁</div>
+        <div>
+          <div class="bait-brand">MegaPrize Giveaway</div>
+          <div class="bait-brand-sub">VERIFIED · TRUSTED · 2026</div>
+        </div>
+      </div>
+      <div class="bait-title"><span class="emoji">🎉</span> You've been SELECTED!</div>
+      <div class="bait-desc">
+        Congratulations! As one of our <strong>lucky 650 students</strong>, you've been chosen to win a brand new <strong>iPhone 17 Pro Max (256GB)</strong> — absolutely FREE!
+      </div>
+      <div class="bait-prize">
+        <div class="label">YOUR PRIZE</div>
+        <div class="value">iPhone 17 Pro Max</div>
+        <div style="font-size:12px;color:#886;margin-top:4px">Value: $1,299 · Yours FREE</div>
+      </div>
+      <div class="bait-timer">
+        ⏰ OFFER EXPIRES IN: <span class="clock" id="baitClock">04:59</span>
+      </div>
+      <button class="bait-btn" onclick="fakeClick()">CLAIM MY iPHONE NOW →</button>
+      <div style="text-align:center;margin-top:10px;font-size:11px;color:#888">
+        ✓ No credit card required &nbsp;·&nbsp; ✓ Ships in 24hrs
+      </div>
+    </div>
+
+    <!-- QR CODE -->
+    <div class="qr-section">
+      <div class="qr-label">📱 SCAN TO CLAIM</div>
+      <div class="qr-frame">
+    <img id="qrImg" src="image.jpeg" alt="QR Code">
+</div>
+      <div class="qr-hint">
+        <strong style="color:var(--pink)">Go ahead. Scan it.</strong><br>
+        We dare you. 🔥<br>
+        <span style="font-size:11px;color:#666">(Don't worry, it's safe... or is it? 👀)</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="reveal-btn" onclick="reveal()">💥 REVEAL THE TRUTH</button>
+
+  <div class="meme-banner">
+    <div class="big">"If it sounds too good to be true..."</div>
+    <div>It's probably trying to steal your data, your money, and your identity. 💀</div>
+  </div>
+
+  <!-- DOWNLOAD SECTION -->
+  <div class="download-section">
+    <h3>📦 GET THE FULL TRAP KIT</h3>
+    <div class="download-grid">
+      <div class="download-item" onclick="copyGOTCHA()">
+        <div class="ic">📄</div>
+        <div class="label">Gotcha Page HTML</div>
+        <div class="url">click to copy</div>
+      </div>
+      <div class="download-item" onclick="copyQR()">
+        <div class="ic">🔲</div>
+        <div class="label">QR Code Image</div>
+        <div class="url">right-click save</div>
+      </div>
+      <div class="download-item" onclick="showInstructions()">
+        <div class="ic">📋</div>
+        <div class="label">Setup Instructions</div>
+        <div class="url">click to view</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REVEAL OVERLAY -->
+<div class="reveal-overlay" id="revealOverlay">
+  <button class="close-btn show" onclick="closeReveal()">✕</button>
+  <div class="reveal-content">
+    <!-- Phone mockup showing what they'd see -->
+    <div class="phone-mock">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="phone-status">
+          <span>9:41</span>
+          <span>📶 🔋</span>
+        </div>
+        <div class="gotcha-screen">
+          <div class="gotcha-emoji">🎣</div>
+          <div class="gotcha-title">GOTCHA!</div>
+          <div class="gotcha-sub">You just got <strong style="color:var(--pink)">PHISHED</strong></div>
+          <div class="gotcha-box">
+            <h4>⚠️ RED FLAGS YOU MISSED</h4>
+            <p>🚩 Too good to be true prize</p>
+            <p>🚩 Fake urgency countdown</p>
+            <p>🚩 Suspicious URL</p>
+            <p>🚩 "No credit card" = trap</p>
+          </div>
+          <div class="gotcha-safe">
+            ✅ Relax — this was a safe demo!<br>
+            Show your screen to your presenter 🏆
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Red flags breakdown -->
+    <div class="flags-breakdown" id="flagsList">
+      <div class="flag-item">
+        <div class="ic">🎁</div>
+        <div>
+          <h4>TOO GOOD TO BE TRUE</h4>
+          <p>Free iPhone? For YOU? Among 650 students? Scammers dangle impossible prizes to trigger your excitement and bypass your logic.</p>
+        </div>
+      </div>
+      <div class="flag-item">
+        <div class="ic">⏰</div>
+        <div>
+          <h4>FAKE URGENCY</h4>
+          <p>The countdown timer ("ONLY 3 LEFT!") is designed to make you act FAST without thinking. Real giveaways don't pressure you.</p>
+        </div>
+      </div>
+      <div class="flag-item">
+        <div class="ic">🔗</div>
+        <div>
+          <h4>SUSPICIOUS URL</h4>
+          <p>Real brands use clean domains. Phishers use lookalikes like <span class="real">megaprize-claim.xyz</span> or bit.ly shorteners.</p>
+        </div>
+      </div>
+      <div class="flag-item">
+        <div class="ic">🔓</div>
+        <div>
+          <h4>THE NEXT STEP IS THE TRAP</h4>
+          <p>After scanning, they'd ask for: your Apple ID, credit card "for shipping", or to install a "verification app" (malware).</p>
+        </div>
+      </div>
+      <div class="flag-item">
+        <div class="ic">📱</div>
+        <div>
+          <h4>QR CODES ARE THE NEW PHISHING</h4>
+          <p>"Quishing" (QR phishing) is exploding in 2026. You can't see the URL until you scan — making it perfect for traps.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ PARTICLES ============ */
+const pCanvas=document.getElementById('particles');
+const pCtx=pCanvas.getContext('2d');
+function resizeP(){pCanvas.width=innerWidth;pCanvas.height=innerHeight}
+resizeP();addEventListener('resize',resizeP);
+const particles=[];
+for(let i=0;i<60;i++){
+  particles.push({
+    x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+    vx:(Math.random()-0.5)*0.4,vy:(Math.random()-0.5)*0.4,
+    r:Math.random()*2+0.5,
+    c:['#ff2d95','#ff3860','#ffdd57'][Math.floor(Math.random()*3)]
+  });
+}
+function drawP(){
+  pCtx.clearRect(0,0,pCanvas.width,pCanvas.height);
+  particles.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0||p.x>pCanvas.width)p.vx*=-1;
+    if(p.y<0||p.y>pCanvas.height)p.vy*=-1;
+    pCtx.beginPath();
+    pCtx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    pCtx.fillStyle=p.c;
+    pCtx.shadowBlur=10;pCtx.shadowColor=p.c;
+    pCtx.fill();
+  });
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x;
+      const dy=particles[i].y-particles[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<120){
+        pCtx.beginPath();
+        pCtx.moveTo(particles[i].x,particles[i].y);
+        pCtx.lineTo(particles[j].x,particles[j].y);
+        pCtx.strokeStyle=`rgba(255,45,149,${0.15*(1-d/120)})`;
+        pCtx.lineWidth=0.5;pCtx.shadowBlur=0;
+        pCtx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawP);
+}
+drawP();
+
+/* ============ THE GOTCHA PAGE (what students see when they scan) ============ */
+const gotchaHTML = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>🎣</title><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:linear-gradient(180deg,#0a0015,#1a0030,#0a0015);color:#fff;font-family:-apple-system,system-ui,sans-serif;min-height:100vh;padding:40px 20px;text-align:center;overflow-x:hidden}
+.emoji{font-size:90px;display:inline-block;animation:swing 2s infinite}
+@keyframes swing{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(15deg)}}
+h1{font-size:42px;font-weight:900;margin:16px 0 8px;background:linear-gradient(135deg,#ff2d95,#ff3860);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 20px rgba(255,45,149,0.6));letter-spacing:2px}
+.sub{font-size:16px;color:#c8dce8;margin-bottom:24px}
+.box{background:rgba(255,255,255,0.05);border:1px solid rgba(255,45,149,0.3);border-radius:14px;padding:18px;text-align:left;margin:16px 0}
+.box h3{font-size:12px;letter-spacing:2px;color:#ff3860;margin-bottom:10px;font-weight:700}
+.box p{font-size:14px;line-height:1.7;margin-bottom:4px}
+.safe{margin-top:20px;padding:14px;background:rgba(0,255,157,0.1);border:1px solid rgba(0,255,157,0.3);border-radius:10px;color:#00ff9d;font-size:13px;line-height:1.6}
+.trophy{font-size:60px;margin-top:20px;animation:bounce 1.5s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+</style></head><body>
+<div class="emoji">🎣</div>
+<h1>GOTCHA!</h1>
+<div class="sub">You just got <strong style="color:#ff2d95">PHISHED</strong></div>
+<div class="box">
+<h3>⚠️ RED FLAGS YOU MISSED</h3>
+<p>🚩 Free iPhone = too good to be true</p>
+<p>🚩 Countdown timer = fake urgency</p>
+<p>🚩 Suspicious QR code destination</p>
+<p>🚩 "No credit card" = the trap</p>
+</div>
+<div class="safe">
+✅ <strong>Relax!</strong> This is a safe educational demo.<br>
+No data was collected. You're not actually hacked.<br>
+Show this screen to your presenter for bonus points! 🏆
+</div>
+<div class="trophy">🏆</div>
+<div style="margin-top:20px;font-size:11px;color:#8ba8b8">Cyber Awareness Session · 2026</div>
+</body></html>`;
+
+/* ============ GENERATE QR CODE ============ */
+// Encode the gotcha HTML as a data URI for the QR code
+const dataURI = 'data:text/html;charset=utf-8,' + encodeURIComponent(gotchaHTML);
+// Use qrserver.com API to generate QR code image
+const qrAPI = 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=10&data=' + encodeURIComponent(dataURI);
+//document.getElementById('qrImg').src = qrAPI;
+
+/* ============ COUNTDOWN TIMER (fake urgency) ============ */
+let baitTime = 299; // 4:59
+function updateBaitClock(){
+  const m = Math.floor(baitTime/60);
+  const s = baitTime%60;
+  document.getElementById('baitClock').textContent = String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  if(baitTime>0) baitTime--;
+  else baitTime = 299; // loop
+}
+setInterval(updateBaitClock, 1000);
+
+/* ============ FAKE CLICK ============ */
+function fakeClick(){
+  toast('🎣 Nice try! That button is the trap 😈');
+}
+
+/* ============ REVEAL ============ */
+function reveal(){
+  document.getElementById('revealOverlay').classList.add('show');
+  // Animate flags in sequence
+  const flags = document.querySelectorAll('.flag-item');
+  flags.forEach((f,i) => {
+    f.classList.remove('show');
+    setTimeout(() => f.classList.add('show'), 300 + i*250);
+  });
+  // Confetti
+  launchConfetti();
+  toast('🎣 THE TRAP IS REVEALED!');
+}
+function closeReveal(){
+  document.getElementById('revealOverlay').classList.remove('show');
+}
+
+/* ============ TOAST ============ */
+function toast(msg){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+/* ============ CONFETTI ============ */
+function launchConfetti(){
+  const colors = ['#ff2d95','#ff3860','#ffdd57','#00ff9d','#00d4ff','#fff'];
+  for(let i=0;i<100;i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random()*100+'vw';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDuration = (2+Math.random()*3)+'s';
+    c.style.animationDelay = Math.random()*2+'s';
+    c.style.borderRadius = Math.random()>0.5?'50%':'0';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 6000);
+  }
+}
+
+/* ============ DOWNLOAD HELPERS ============ */
+function copyGOTCHA(){
+  navigator.clipboard.writeText(gotchaHTML).then(() => {
+    toast('✅ Gotcha HTML copied! Save as gotcha.html');
+  });
+}
+function copyQR(){
+  const img = document.getElementById('qrImg');
+  const a = document.createElement('a');
+  a.href = img.src;
+  a.download = 'phishing-qr.png';
+  a.click();
+  toast('✅ QR Code downloading...');
+}
+function showInstructions(){
+  alert(
+    "🎣 HOW TO SET UP THE LIVE PHISHING DEMO\n\n" +
+    "OPTION 1 — USE THE QR CODE AS-IS (EASIEST):\n" +
+    "• The QR code already works! It's embedded with the gotcha page.\n" +
+    "• When students scan it, they see the 'GOTCHA!' message.\n" +
+    "• Perfect for auditorium demos.\n\n" +
+    "OPTION 2 — HOST YOUR OWN PAGE (MORE CONTROL):\n" +
+    "1. Copy the gotcha HTML (click the first download card)\n" +
+    "2. Save it as 'gotcha.html'\n" +
+    "3. Upload to any free host: Netlify, GitHub Pages, Vercel\n" +
+    "4. Generate a new QR code pointing to your URL at qrserver.com\n" +
+    "5. Replace the QR image in this presentation\n\n" +
+    "OPTION 3 — SHORT URL (CLEANEST LOOK):\n" +
+    "1. Host gotcha.html somewhere\n" +
+    "2. Use bit.ly or tinyurl to make it look like 'bit.ly/free-iphone'\n" +
+    "3. Generate QR code from that short URL\n" +
+    "4. Even MORE realistic — students can't see the real destination\n\n" +
+    "💡 PRO TIP: Do a LIVE demo on stage.\n" +
+    "Ask for a volunteer. Have them scan it on their phone.\n" +
+    "Cast their phone screen to the projector (or ask them to describe it).\n" +
+    "The gasp when they see 'GOTCHA!' is GOLD. 🎬"
+  );
+}
+
+/* ============ KEYBOARD ============ */
+addEventListener('keydown', e => {
+  if(e.key === 'Escape') closeReveal();
+  if(e.key === 'r' || e.key === 'R') reveal();
+});
+</script>
+
+</body>
+</html>
